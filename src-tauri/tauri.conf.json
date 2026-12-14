@@ -36,6 +36,7 @@
     ],
     "windows": {
       "nsis": {
+        "installerIcon": "icons/icon.ico",
         "displayLanguageSelector": true,
         "languages": [
           "SimpChinese",
