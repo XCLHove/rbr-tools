@@ -1,14 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "desktop-capability",
-  "platforms": [
-    "macOS",
-    "windows",
-    "linux"
-  ],
-  "windows": [
-    "main"
-  ],
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["main"],
   "permissions": [
     "core:default",
     "opener:default",
@@ -69,6 +63,16 @@
     "store:allow-reset",
     "store:allow-save",
     "store:allow-set",
-    "store:allow-values"
+    "store:allow-values",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://github.com/*" },
+        { "url": "https://*.github.com/*" },
+        { "url": "https://gitee.com/*" },
+        { "url": "https://*.gitee.com/*" }
+      ],
+      "deny": []
+    }
   ]
 }

@@ -3,7 +3,7 @@ import axios from 'axios'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Asset, GithubReleaseInfo } from '@/pages/index/type.ts'
 import { loadingStart } from '@/utils/LoadingUtils.ts'
-import { log_error } from '@/invoke-apis/file-log.ts'
+import { log_error, log_warn } from '@/invoke-apis/file-log.ts'
 import { dayjs, ElMessage, ElMessageBox } from 'element-plus'
 import { checkRBRi18nInstallStatusApi, getRBRi18nVersionApi, installRBRi18nApi } from '@/invoke-apis/rbri18n-installer.ts'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
@@ -15,6 +15,7 @@ import PageReadme from '@/components/page-readme/page-readme.vue'
 import ReadmeUrl from './README.md?url'
 import { decodeMulti } from '@/utils/base64Utils.ts'
 import DonationCodeValidateDialog from '@/components/donation-code-validate-dialog/donation-code-validate-dialog.vue'
+import { getConfigApi } from '@/apis/apis.ts'
 
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
@@ -31,9 +32,19 @@ const i18nInstallStatus = ref<'已安装' | '未安装' | '未知'>('未知')
 const mirrorUrlList = ref<string[]>([decodeMulti('YUhSMGNITTZMeTluYVhSb2RXSXVlR05zYUc5MlpTNTBiM0E9')])
 const mirror = ref({
   enable: false,
-  url: mirrorUrlList.value[0],
+  url: '',
 })
 const dllVersion = ref('')
+
+async function getConfig() {
+  try {
+    const config = await getConfigApi().finally(loadingStart('获取远程配置...'))
+    mirrorUrlList.value = config.githubMirrors || []
+    mirror.value.url = config.githubMirrors?.[0] || ''
+  } catch (e: any) {
+    ElMessage.warning(`获取远程配置失败：${e?.message || e}`)
+  }
+}
 
 async function getRelease() {
   await Promise.all([getLatestRelease(), getReleaseList()])
@@ -155,6 +166,7 @@ onMounted(async () => {
   await getRelease().catch(() => {})
   await checkRBRi18nInstallStatus().catch(() => {})
   await checkRBRi18nVersion().catch(() => {})
+  await getConfig().catch(() => {})
 })
 </script>
 
