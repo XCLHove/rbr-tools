@@ -1,0 +1,24 @@
+{
+  "languages": [
+    {
+      "sourceName": "gitee",
+      "baseUrl": "https://gitee.com/xclhove/rbr-tools/releases/download/rsf-launcher-languages",
+      "fileList": [
+        {
+          "name": "简体中文",
+          "file": "zh.json"
+        }
+      ]
+    },
+    {
+      "sourceName": "github",
+      "baseUrl": "https://github.com/XCLHove/rbr-tools/releases/download/rsf-launcher-languages",
+      "fileList": [
+        {
+          "name": "简体中文",
+          "file": "zh.json"
+        }
+      ]
+    }
+  ]
+}
