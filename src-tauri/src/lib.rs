@@ -5,6 +5,7 @@ mod rbr_tools;
 mod rbri18n_config;
 mod rbri18n_installer;
 mod rsf_config;
+mod rsf_launcher_languages_installer;
 mod sim_rally_cn_config;
 mod sim_rally_cn_installer;
 
@@ -47,6 +48,8 @@ pub fn run() {
             rbri18n_config::list_font_family,
             rsf_config::write_rsf_config,
             rsf_config::read_rsf_config,
+            rsf_launcher_languages_installer::list_rsf_launcher_languages_files,
+            rsf_launcher_languages_installer::write_rsf_launcher_languages_file,
             sim_rally_cn_config::write_sim_rally_cn_config,
             sim_rally_cn_config::read_sim_rally_cn_config,
             sim_rally_cn_installer::check_sim_rally_cn_install_status,
