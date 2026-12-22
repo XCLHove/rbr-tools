@@ -4,7 +4,7 @@ import IconI18n from '@/components/icon-i18n/icon-i18n.vue'
 
 export default defineMenu(() => {
   return {
-    label: 'RSFLauncher 多语言安装',
+    label: 'RBR启动器汉化安装',
     icon: () => h(IconI18n),
   }
 })
