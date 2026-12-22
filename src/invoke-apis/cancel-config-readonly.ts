@@ -15,7 +15,7 @@ export const disabledAutoCancelConfigReadonlyApi = () => {
 }
 
 export const getConfigReadonlyApi = (rbrInstallPath: string) => {
-  return invokeWrapper<boolean>('get_config_readonly', { rbrInstallPath })
+  return invokeWrapper<boolean | null>('get_config_readonly', { rbrInstallPath })
 }
 
 export const cancelConfigReadonlyApi = (rbrInstallPath: string) => {

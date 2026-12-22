@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import useRbrToolsStore from '@/stores/useRbrToolsStore.ts'
 import { storeToRefs } from 'pinia'
 import { listFontFamilyApi, listRbri18nFileApi, readRbrConfigApi, writeRbrConfigApi } from '@/invoke-apis/rbri18n-config.ts'
+import { checkRBRi18nInstallStatusApi } from '@/invoke-apis/rbri18n-installer.ts'
 import { ElMessage } from 'element-plus'
 import { parse, stringify } from 'ini'
 import { loadingStart } from '@/utils/LoadingUtils.ts'
@@ -36,6 +37,7 @@ const languageOptionLabelMap = new Map<string, string>([
 const languageOptions = ref<Option[]>([])
 const disableCategoriesOptions = ref<Option[]>([])
 const fontFamilyOptions = ref<Option[]>([])
+const i18nInstallStatus = ref<'已安装' | '未安装' | '未知'>('未知')
 
 function getDefaultRbri18nConfig() {
   return {
@@ -57,9 +59,30 @@ function getDefaultRbri18nConfig() {
   }
 }
 
-function refreshRbrConfig(options?: { showMessage?: boolean }) {
+async function checkRBRi18nInstallStatus() {
+  const loadingEnd = loadingStart('获取插件安装状态...')
+  await checkRBRi18nInstallStatusApi(rbrInstallPath.value)
+    .then((r) => {
+      i18nInstallStatus.value = r as any
+      if (i18nInstallStatus.value !== '已安装') {
+        rbrConfig.value = getDefaultRbri18nConfig()
+        languageOptions.value = []
+      }
+    })
+    .finally(() => loadingEnd())
+}
+
+async function refreshRbrConfig(options?: { showMessage?: boolean }) {
   if (!rbrInstallPathValid.value.valid) {
     ElMessage.error(rbrInstallPathValid.value.message)
+    return
+  }
+  await checkRBRi18nInstallStatus()
+  // 未安装 RBRi18n 时没有可读取的配置，展示未安装状态而不是报错
+  if (i18nInstallStatus.value !== '已安装') {
+    if (options?.showMessage) {
+      ElMessage.warning('RBRi18n 未安装，请先安装插件！')
+    }
     return
   }
   const loadingEnd = loadingStart('读取 RBR 配置...')
@@ -75,6 +98,10 @@ function refreshRbrConfig(options?: { showMessage?: boolean }) {
 }
 
 function saveRbrConfig() {
+  if (i18nInstallStatus.value !== '已安装') {
+    ElMessage.warning('RBRi18n 未安装，请先安装插件！')
+    return
+  }
   const iniText = stringify(rbrConfig.value, {
     whitespace: true,
   })
@@ -109,6 +136,11 @@ function getFontFamilyOptions() {
 function getLanguageOptions() {
   if (!rbrInstallPathValid.value.valid) {
     ElMessage.error(rbrInstallPathValid.value.message)
+    return
+  }
+  // 未安装 RBRi18n 时目录不存在，不读取语言列表避免报错
+  if (i18nInstallStatus.value !== '已安装') {
+    languageOptions.value = []
     return
   }
   const loadingEnd = loadingStart('获取语言列表...')
@@ -180,10 +212,10 @@ function getDisableCategoriesOptions() {
 
 onMounted(async () => {
   await rbrToolsStore.waitingLoad()
-  refreshRbrConfig()
   getDisableCategoriesOptions()
-  getLanguageOptions()
   getFontFamilyOptions()
+  await refreshRbrConfig().catch(() => {})
+  getLanguageOptions()
 })
 </script>
 
@@ -191,6 +223,13 @@ onMounted(async () => {
   <div class="w-full h-full flex flex-col">
     <div class="flex mt-1">
       <rbr-install-path-text />
+      <el-tag
+        :type="!rbrInstallPathValid.valid ? 'danger' : i18nInstallStatus === '已安装' ? 'success' : 'warning'"
+        class="text-nowrap mx-1"
+        size="large"
+      >
+        {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : i18nInstallStatus }}
+      </el-tag>
       <el-button type="primary" :icon="Refresh" @click="refreshRbrConfig({ showMessage: true })">刷新配置</el-button>
       <el-button type="success" :icon="CircleCheck" @click="saveRbrConfig">保存配置</el-button>
       <el-button type="warning" :icon="RefreshLeft" @click="resetRbri18nConfig">默认配置</el-button>

@@ -77,12 +77,25 @@ async function checkSimRallyCNInstallStatus() {
   await checkSimRallyCNInstallStatusApi(rbrInstallPath.value)
     .then((r) => {
       simRallyCNInstallStatus.value = r as any
+      if (simRallyCNInstallStatus.value !== '已安装') {
+        dllVersion.value = ''
+      }
     })
     .finally(() => loadingEnd())
 }
 
 async function checkSimRallyCNVersion() {
+  // DLL 不存在（未安装或已禁用）时读取版本会报错，直接展示对应状态，不再读取版本
+  if (simRallyCNInstallStatus.value !== '已安装') {
+    dllVersion.value = ''
+    return
+  }
   dllVersion.value = await getSimRallyCNVersionApi(rbrInstallPath.value).finally(loadingStart('获取插件当前版本...'))
+}
+
+async function refreshSimRallyCNInstallStatus() {
+  await checkSimRallyCNInstallStatus()
+  await checkSimRallyCNVersion()
 }
 
 async function install(asset: Asset) {
@@ -101,8 +114,7 @@ async function install(asset: Asset) {
   const loadingEnd = loadingStart('正在安装...')
   installSimRallyCNApi(rbrInstallPath.value, asset.browser_download_url)
     .then(() => {
-      checkSimRallyCNInstallStatus()
-      checkSimRallyCNVersion()
+      refreshSimRallyCNInstallStatus().catch(() => {})
       ElMessage.success('安装成功！')
     })
     .catch((e) => {
@@ -126,8 +138,7 @@ function copyDownloadUrl(asset: Asset) {
 onMounted(async () => {
   await rbrToolsStore.waitingLoad()
   await getRelease().catch(() => {})
-  await checkSimRallyCNInstallStatus().catch(() => {})
-  await checkSimRallyCNVersion().catch(() => {})
+  await refreshSimRallyCNInstallStatus().catch(() => {})
 })
 </script>
 
@@ -163,9 +174,9 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column label="文件名称" prop="name"></el-table-column>
-      <el-table-column label="上传时间" prop="updated_at" width="200">
+      <el-table-column label="创建时间" prop="created_at" width="200">
         <template #default="{ row }">
-          {{ dateFormat(row.updated_at) }}
+          {{ dateFormat(currentReleaseInfo?.created_at || '') }}
         </template>
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="100">

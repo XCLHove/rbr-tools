@@ -7,6 +7,7 @@ import { ElMessage } from 'element-plus'
 import { loadingStart } from '@/utils/LoadingUtils.ts'
 import { parse, stringify } from 'ini'
 import { readSimRallyCNConfigApi, writeSimRallyCNConfigApi } from '@/invoke-apis/sim-rally-cn-config.ts'
+import { checkSimRallyCNInstallStatusApi } from '@/invoke-apis/sim-rally-cn-installer.ts'
 import { simpleClone } from '@/utils/simpleClone.ts'
 import { CircleCheck, Refresh, RefreshLeft } from '@element-plus/icons-vue'
 
@@ -14,6 +15,7 @@ const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
 
 const simRallyCNConfig = ref(getDefaultSimRallyCNConfig())
+const simRallyCNInstallStatus = ref<'已安装' | '未安装' | '已禁用' | '未知'>('未知')
 
 function getDefaultSimRallyCNConfig() {
   return {
@@ -30,9 +32,33 @@ function getDefaultSimRallyCNConfig() {
   }
 }
 
-function refreshRsfConfig(options?: { showMessage?: boolean }) {
+async function checkSimRallyCNInstallStatus() {
+  const loadingEnd = loadingStart('获取插件安装状态...')
+  await checkSimRallyCNInstallStatusApi(rbrInstallPath.value)
+    .then((r) => {
+      simRallyCNInstallStatus.value = r as any
+      if (simRallyCNInstallStatus.value !== '已安装') {
+        simRallyCNConfig.value = getDefaultSimRallyCNConfig()
+      }
+    })
+    .finally(() => loadingEnd())
+}
+
+function getNotInstalledMessage() {
+  return simRallyCNInstallStatus.value === '已禁用' ? 'SimRallyCN 已禁用，请先启用插件！' : 'SimRallyCN 未安装，请先安装插件！'
+}
+
+async function refreshRsfConfig(options?: { showMessage?: boolean }) {
   if (!rbrInstallPathValid.value.valid) {
     ElMessage.error(rbrInstallPathValid.value.message)
+    return
+  }
+  await checkSimRallyCNInstallStatus()
+  // 未安装或已禁用时没有可读取的配置，展示插件状态而不是报错
+  if (simRallyCNInstallStatus.value !== '已安装') {
+    if (options?.showMessage) {
+      ElMessage.warning(getNotInstalledMessage())
+    }
     return
   }
   const loadingEnd = loadingStart('读取 SimRallyCN 配置...')
@@ -48,6 +74,10 @@ function refreshRsfConfig(options?: { showMessage?: boolean }) {
 }
 
 function saveRsfConfig() {
+  if (simRallyCNInstallStatus.value !== '已安装') {
+    ElMessage.warning(getNotInstalledMessage())
+    return
+  }
   const iniText = stringify(simRallyCNConfig.value, {
     whitespace: true,
   })
@@ -67,7 +97,7 @@ function resetSimRallyCNConfig() {
 
 onMounted(async () => {
   await rbrToolsStore.waitingLoad()
-  refreshRsfConfig()
+  await refreshRsfConfig().catch(() => {})
 })
 </script>
 
@@ -75,6 +105,13 @@ onMounted(async () => {
   <div class="flex flex-col">
     <div class="flex mt-1">
       <rbr-install-path-text />
+      <el-tag
+        :type="!rbrInstallPathValid.valid ? 'danger' : simRallyCNInstallStatus === '已安装' ? 'success' : 'warning'"
+        class="text-nowrap mx-1"
+        size="large"
+      >
+        {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : simRallyCNInstallStatus }}
+      </el-tag>
       <el-button type="primary" :icon="Refresh" @click="refreshRsfConfig({ showMessage: true })">刷新配置</el-button>
       <el-button type="success" :icon="CircleCheck" @click="saveRsfConfig">保存配置</el-button>
       <el-button type="warning" :icon="RefreshLeft" @click="resetSimRallyCNConfig">默认配置</el-button>

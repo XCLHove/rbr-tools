@@ -95,12 +95,25 @@ async function checkRBRi18nInstallStatus() {
   await checkRBRi18nInstallStatusApi(rbrInstallPath.value)
     .then((r) => {
       i18nInstallStatus.value = r as any
+      if (i18nInstallStatus.value !== '已安装') {
+        dllVersion.value = ''
+      }
     })
     .finally(() => loadingEnd())
 }
 
 async function checkRBRi18nVersion() {
+  // DLL 不存在时读取版本会报错，未安装时直接展示“未安装”状态，不再读取版本
+  if (i18nInstallStatus.value !== '已安装') {
+    dllVersion.value = ''
+    return
+  }
   dllVersion.value = await getRBRi18nVersionApi(rbrInstallPath.value).finally(loadingStart('获取插件当前版本...'))
+}
+
+async function refreshRBRi18nInstallStatus() {
+  await checkRBRi18nInstallStatus()
+  await checkRBRi18nVersion()
 }
 
 async function install(asset: Asset) {
@@ -119,8 +132,7 @@ async function install(asset: Asset) {
   const loadingEnd = loadingStart('正在安装...')
   installRBRi18nApi(rbrInstallPath.value, replaceWithMirrorUrl(asset.browser_download_url))
     .then(() => {
-      checkRBRi18nInstallStatus()
-      checkRBRi18nVersion()
+      refreshRBRi18nInstallStatus().catch(() => {})
       ElMessage.success('安装成功！')
     })
     .catch((e) => {
@@ -164,8 +176,7 @@ function onChangeMirrorEnable(enable: boolean) {
 onMounted(async () => {
   await rbrToolsStore.waitingLoad()
   await getRelease().catch(() => {})
-  await checkRBRi18nInstallStatus().catch(() => {})
-  await checkRBRi18nVersion().catch(() => {})
+  await refreshRBRi18nInstallStatus().catch(() => {})
   await getConfig().catch(() => {})
 })
 </script>

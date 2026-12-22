@@ -46,6 +46,7 @@ pub fn run() {
             rbri18n_config::write_rbr_config,
             rbri18n_config::list_rbri18n_file,
             rbri18n_config::list_font_family,
+            rsf_config::check_rsf_install_status,
             rsf_config::write_rsf_config,
             rsf_config::read_rsf_config,
             rsf_launcher_languages_installer::list_rsf_launcher_languages_files,

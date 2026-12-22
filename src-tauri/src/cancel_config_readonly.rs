@@ -50,6 +50,9 @@ pub fn enable_auto_cancel_config_readonly(rbr_install_path: String) -> Result<()
 
     // 构造具体的配置文件路径 (SavedGames/pfMULLIGATAWNY.acm)
     let config_path = get_config_path(rbr_install_path);
+    if !fs::exists(&config_path).map_err(|e| e.to_string())? {
+        return Err("未找到 RBR 配置文件，请先启动游戏并保存一次配置".to_string());
+    }
 
     // 启动或更新文件监听
     do_watch(config_path)?;
@@ -199,6 +202,9 @@ fn cancel_readonly(path: String) -> Result<(), String> {
 #[tauri::command]
 pub fn cancel_config_readonly(rbr_install_path: String) -> Result<(), String> {
     let config_path = get_config_path(rbr_install_path);
+    if !fs::exists(&config_path).map_err(|e| e.to_string())? {
+        return Err("未找到 RBR 配置文件，请先启动游戏并保存一次配置".to_string());
+    }
     cancel_readonly(config_path)?;
     Ok(())
 }
@@ -207,10 +213,14 @@ fn get_config_path(rbr_install_path: String) -> String {
     return format!("{}/SavedGames/pfMULLIGATAWNY.acm", rbr_install_path);
 }
 
+/// 配置文件不存在时返回 None，由前端展示“未找到配置文件”而不是报错
 #[tauri::command]
-pub fn get_config_readonly(rbr_install_path: String) -> Result<bool, String> {
+pub fn get_config_readonly(rbr_install_path: String) -> Result<Option<bool>, String> {
     let config_path = get_config_path(rbr_install_path);
+    if !fs::exists(&config_path).map_err(|e| e.to_string())? {
+        return Ok(None);
+    }
     let metadata = fs::metadata(config_path.clone()).map_err(|e| e.to_string())?;
     let permissions = metadata.permissions();
-    Ok(permissions.readonly())
+    Ok(Some(permissions.readonly()))
 }

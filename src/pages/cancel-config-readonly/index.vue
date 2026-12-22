@@ -18,6 +18,7 @@ import ReadmeUrl from './README.md?url'
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
 const configReadonly = ref<boolean | null>(null)
+const configExists = ref<boolean | null>(null)
 
 const isEnableAutoCancelConfigReadonly = ref(false)
 
@@ -38,6 +39,7 @@ async function refreshConfigReadonly() {
   const loadingEnd = loadingStart('加载状态...')
   await getConfigReadonlyApi(rbrInstallPath.value)
     .then((v) => {
+      configExists.value = v !== null
       configReadonly.value = v
     })
     .finally(() => loadingEnd())
@@ -52,7 +54,7 @@ async function switchAutoCancelConfigReadonly(enable: boolean) {
       ElMessage.error(rbrInstallPathValid.value.message)
       return
     }
-    await cancelConfigReadonly()
+    if (!(await cancelConfigReadonly())) return
     const loadingEnd2 = loadingStart('开始监听...')
     await enableAutoCancelConfigReadonlyApi(rbrInstallPath.value).finally(() => loadingEnd2())
   }
@@ -62,11 +64,16 @@ async function switchAutoCancelConfigReadonly(enable: boolean) {
 async function cancelConfigReadonly() {
   if (!rbrInstallPathValid.value.valid) {
     ElMessage.error(rbrInstallPathValid.value.message)
-    return
+    return false
+  }
+  if (configExists.value === false) {
+    ElMessage.warning('未找到 RBR 配置文件，请先启动游戏并保存一次配置')
+    return false
   }
   const loadingEnd = loadingStart('开始监听...')
   await cancelConfigReadonlyApi(rbrInstallPath.value).finally(() => loadingEnd())
   await refreshConfigReadonly()
+  return true
 }
 
 onMounted(async () => {
@@ -81,7 +88,8 @@ onMounted(async () => {
     <rbr-install-path-text />
     <div class="flex items-center">
       <el-text>配置文件状态：</el-text>
-      <el-tag v-if="configReadonly === null" size="large" type="info">未知</el-tag>
+      <el-tag v-if="configExists === false" size="large" type="warning">未找到配置文件</el-tag>
+      <el-tag v-else-if="configReadonly === null" size="large" type="info">未知</el-tag>
       <el-tag v-else-if="configReadonly" size="large" type="danger">只读</el-tag>
       <el-tag v-else size="large" type="success">可写</el-tag>
       <div class="flex ml-2">
