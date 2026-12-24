@@ -1,6 +1,6 @@
 [package]
 name = "rbr-tools"
-version = "0.261222.224652"
+version = "0.261224.211449"
 description = "RBRi18n Installer"
 authors = [ "xclhove" ]
 edition = "2021"
