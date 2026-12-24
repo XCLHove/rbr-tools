@@ -19,6 +19,12 @@ export const listRbri18nFileApi = (rbrInstallPath: string) => {
   })
 }
 
+export const listRbri18nRustFileApi = (rbrInstallPath: string) => {
+  return invokeWrapper<string[]>('list_rbri18n_rust_file', {
+    rbrInstallPath,
+  })
+}
+
 export const listFontFamilyApi = () => {
   return invokeWrapper<string[]>('list_font_family')
 }

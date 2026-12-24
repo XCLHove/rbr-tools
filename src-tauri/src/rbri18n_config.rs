@@ -22,10 +22,8 @@ fn get_config_path(rbr_install_path: String) -> String {
     format!("{}/RichardBurnsRally.ini", rbr_install_path)
 }
 
-#[tauri::command]
-pub fn list_rbri18n_file(rbr_install_path: String) -> Result<Vec<String>, String> {
-    let rbri18n_path = format!("{}/RBRi18n", rbr_install_path);
-    match std::fs::read_dir(rbri18n_path) {
+fn list_files(dir_path: String) -> Result<Vec<String>, String> {
+    match std::fs::read_dir(&dir_path) {
         Ok(entries) => {
             let mut files = vec![];
             for entry in entries {
@@ -42,6 +40,16 @@ pub fn list_rbri18n_file(rbr_install_path: String) -> Result<Vec<String>, String
         }
         Err(e) => return Err(e.to_string()),
     }
+}
+
+#[tauri::command]
+pub fn list_rbri18n_file(rbr_install_path: String) -> Result<Vec<String>, String> {
+    list_files(format!("{}/RBRi18n", rbr_install_path))
+}
+
+#[tauri::command]
+pub fn list_rbri18n_rust_file(rbr_install_path: String) -> Result<Vec<String>, String> {
+    list_files(format!("{}/RBRi18n-rust", rbr_install_path))
 }
 
 #[tauri::command]

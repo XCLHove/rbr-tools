@@ -4,9 +4,11 @@ use std::time::Duration;
 use std::{fs, io::Write, path::Path};
 use zip::ZipArchive;
 
-#[tauri::command]
-pub fn check_rbri18n_install_status(rbr_install_path: String) -> Result<String, String> {
-    let plugin_path = format!("{}/Plugins/RBRi18n.dll", rbr_install_path.clone());
+const RBR_I18N_DLL: &str = "RBRi18n.dll";
+const RBR_I18N_RUST_DLL: &str = "RBRi18n-rust.dll";
+
+fn check_install_status(rbr_install_path: &str, dll_name: &str) -> Result<String, String> {
+    let plugin_path = format!("{}/Plugins/{}", rbr_install_path, dll_name);
     if !fs::exists(plugin_path).map_err(|e| e.to_string())? {
         return Ok("未安装".to_string());
     }
@@ -14,17 +16,16 @@ pub fn check_rbri18n_install_status(rbr_install_path: String) -> Result<String, 
     Ok("已安装".to_string())
 }
 
-#[tauri::command]
-pub fn get_rbri18n_version_api(rbr_install_path: String) -> Result<String, String> {
-    let dll_path = format!("{}/Plugins/RBRi18n.dll", rbr_install_path);
+fn get_plugin_version(rbr_install_path: &str, dll_name: &str) -> Result<String, String> {
+    let dll_path = format!("{}/Plugins/{}", rbr_install_path, dll_name);
     rbr_tools::get_dll_product_version(dll_path)
 }
 
-#[tauri::command]
-pub async fn install_rbri18n(
+async fn install_plugin_zip(
     rbr_install_path: String,
     zip_file_url: String,
     timeout_seconds: u64,
+    temp_zip_file_name: &str,
 ) -> Result<(), String> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(timeout_seconds))
@@ -40,9 +41,9 @@ pub async fn install_rbri18n(
         return Err(format!("下载文件失败，状态码: {}", response.status()));
     }
 
-    let zip_file = rbr_install_path.clone() + "/rbri18n_temp.zip";
-    if fs::exists(zip_file.clone()).map_err(|e| e.to_string())? {
-        fs::remove_file(zip_file.clone()).map_err(|e| format!("删除旧压缩包时出错: {}", e))?;
+    let zip_file = format!("{}/{}", rbr_install_path, temp_zip_file_name);
+    if fs::exists(&zip_file).map_err(|e| e.to_string())? {
+        fs::remove_file(&zip_file).map_err(|e| format!("删除旧压缩包时出错: {}", e))?;
     }
     let mut dest = File::create(&zip_file).map_err(|e| format!("创建文件时出错: {}", e))?;
     let content = response
@@ -79,7 +80,57 @@ pub async fn install_rbri18n(
         }
     }
     // 删除压缩包
-    fs::remove_file(zip_file).map_err(|e| format!("删除压缩包时出错: {}", e))?;
+    fs::remove_file(&zip_file).map_err(|e| format!("删除压缩包时出错: {}", e))?;
 
     Ok(())
+}
+
+#[tauri::command]
+pub fn check_rbri18n_install_status(rbr_install_path: String) -> Result<String, String> {
+    check_install_status(&rbr_install_path, RBR_I18N_DLL)
+}
+
+#[tauri::command]
+pub fn check_rbri18n_rust_install_status(rbr_install_path: String) -> Result<String, String> {
+    check_install_status(&rbr_install_path, RBR_I18N_RUST_DLL)
+}
+
+#[tauri::command]
+pub fn get_rbri18n_version_api(rbr_install_path: String) -> Result<String, String> {
+    get_plugin_version(&rbr_install_path, RBR_I18N_DLL)
+}
+
+#[tauri::command]
+pub fn get_rbri18n_rust_version_api(rbr_install_path: String) -> Result<String, String> {
+    get_plugin_version(&rbr_install_path, RBR_I18N_RUST_DLL)
+}
+
+#[tauri::command]
+pub async fn install_rbri18n(
+    rbr_install_path: String,
+    zip_file_url: String,
+    timeout_seconds: u64,
+) -> Result<(), String> {
+    install_plugin_zip(
+        rbr_install_path,
+        zip_file_url,
+        timeout_seconds,
+        "rbri18n_temp.zip",
+    )
+    .await
+}
+
+#[tauri::command]
+pub async fn install_rbri18n_rust(
+    rbr_install_path: String,
+    zip_file_url: String,
+    timeout_seconds: u64,
+) -> Result<(), String> {
+    install_plugin_zip(
+        rbr_install_path,
+        zip_file_url,
+        timeout_seconds,
+        "rbri18n_rust_temp.zip",
+    )
+    .await
 }
