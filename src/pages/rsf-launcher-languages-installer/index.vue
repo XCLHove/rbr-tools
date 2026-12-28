@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { ElMessage, type TableInstance } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
+import { Download, Refresh } from '@element-plus/icons-vue'
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import useRbrToolsStore from '@/stores/useRbrToolsStore.ts'
 import RbrInstallPathText from '@/components/rbr-install-path-text/rbr-install-path-text.vue'
@@ -10,6 +10,7 @@ import { loadingStart } from '@/utils/LoadingUtils.ts'
 import { log_error, log_warn } from '@/invoke-apis/file-log.ts'
 import { listRsfLauncherLanguagesFilesApi, writeRsfLauncherLanguagesFileApi } from '@/invoke-apis/rsf-launcher-languages-installer.ts'
 import type { LanguageFile, LanguageSource } from './type.ts'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
@@ -38,16 +39,13 @@ function onSelectionChange(rows: LanguageFile[]) {
 }
 
 async function getRsfLauncherLanguagesFromGiteeApi() {
-  const res = await tauriFetch(
-    `https://gitee.com/xclhove/rbr-tools/releases/download/rsf-launcher-languages/languages.json?_t=${Date.now()}`,
-    {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      connectTimeout: 5 * 1000,
+  const res = await tauriFetch(`https://gitee.com/xclhove/rbr-tools/releases/download/rsf-launcher-languages/languages.json?_t=${Date.now()}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
     },
-  )
+    connectTimeout: 5 * 1000,
+  })
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} ${res.statusText}`)
   }
@@ -55,16 +53,13 @@ async function getRsfLauncherLanguagesFromGiteeApi() {
 }
 
 async function getRsfLauncherLanguagesFromGithubApi() {
-  const res = await tauriFetch(
-    `https://github.com/XCLHove/rbr-tools/releases/download/rsf-launcher-languages/languages.json?_t=${Date.now()}`,
-    {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      connectTimeout: 5 * 1000,
+  const res = await tauriFetch(`https://github.com/XCLHove/rbr-tools/releases/download/rsf-launcher-languages/languages.json?_t=${Date.now()}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
     },
-  )
+    connectTimeout: 5 * 1000,
+  })
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} ${res.statusText}`)
   }
@@ -196,20 +191,22 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="home-page w-full h-full flex flex-col">
-    <el-text class="text-center" style="font-size: 32px">RSFLauncher 多语言安装</el-text>
-    <rbr-install-path-text />
-    <div class="flex flex-row items-center mt-1">
-      <el-button :icon="Refresh" type="primary" @click="refresh">重新获取语言列表</el-button>
-      <el-button type="primary" :disabled="selectedRows.length === 0" @click="batchInstall">
-        批量安装{{ selectedRows.length ? `(${selectedRows.length})` : '' }}
-      </el-button>
+  <div class="home-page page-stack w-full h-full">
+    <page-header title="RSFLauncher 多语言安装" description="获取可用的语言包，安装或更新到 RBR 游戏目录。" />
+    <div class="toolbar">
+      <rbr-install-path-text />
+      <div class="toolbar__actions">
+        <el-button :icon="Refresh" type="primary" @click="refresh">重新获取语言列表</el-button>
+        <el-button :icon="Download" type="primary" :disabled="selectedRows.length === 0" @click="batchInstall">
+          批量安装{{ selectedRows.length ? `(${selectedRows.length})` : '' }}
+        </el-button>
+      </div>
     </div>
-    <el-tabs v-model="currentSourceName" class="mt-1">
+    <el-tabs v-model="currentSourceName" class="source-tabs">
       <el-tab-pane v-for="source in languageSources" :key="source.sourceName" :label="source.sourceName" :name="source.sourceName" />
     </el-tabs>
-    <el-table ref="tableRef" :data="currentFileList" border class="mt-1" show-overflow-tooltip @selection-change="onSelectionChange">
-      <el-table-column type="selection" width="55" />
+    <el-table ref="tableRef" :data="currentFileList" border class="language-table" show-overflow-tooltip @selection-change="onSelectionChange">
+      <el-table-column align="center" type="selection" width="55" />
       <el-table-column label="语言名称" prop="name"></el-table-column>
       <el-table-column label="文件名" prop="file"></el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="100">
@@ -224,6 +221,11 @@ onMounted(async () => {
 </template>
 
 <style lang="scss" scoped>
-.home-page {
+.source-tabs {
+  flex: none;
+
+  :deep(.el-tabs__header) {
+    margin-bottom: 0;
+  }
 }
 </style>

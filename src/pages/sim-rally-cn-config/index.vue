@@ -10,6 +10,7 @@ import { readSimRallyCNConfigApi, writeSimRallyCNConfigApi } from '@/invoke-apis
 import { checkSimRallyCNInstallStatusApi } from '@/invoke-apis/sim-rally-cn-installer.ts'
 import { simpleClone } from '@/utils/simpleClone.ts'
 import { CircleCheck, Refresh, RefreshLeft } from '@element-plus/icons-vue'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
@@ -102,48 +103,49 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex flex-col">
-    <div class="flex mt-1">
+  <div class="page-stack sim-rally-config-page">
+    <page-header title="SimRallyCN 配置" description="配置联机服务器、排行榜与进度条显示。" />
+    <div class="toolbar">
       <rbr-install-path-text />
       <el-tag
         :type="!rbrInstallPathValid.valid ? 'danger' : simRallyCNInstallStatus === '已安装' ? 'success' : 'warning'"
-        class="text-nowrap mx-1"
+        class="text-nowrap"
         size="large"
       >
         {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : simRallyCNInstallStatus }}
       </el-tag>
-      <el-button type="primary" :icon="Refresh" @click="refreshRsfConfig({ showMessage: true })">刷新配置</el-button>
-      <el-button type="success" :icon="CircleCheck" @click="saveRsfConfig">保存配置</el-button>
-      <el-button type="warning" :icon="RefreshLeft" @click="resetSimRallyCNConfig">默认配置</el-button>
+      <div class="toolbar__actions">
+        <el-button type="primary" :icon="Refresh" @click="refreshRsfConfig({ showMessage: true })">刷新配置</el-button>
+        <el-button type="success" :icon="CircleCheck" @click="saveRsfConfig">保存配置</el-button>
+        <el-button type="warning" :icon="RefreshLeft" @click="resetSimRallyCNConfig">默认配置</el-button>
+      </div>
     </div>
-    <el-scrollbar class="mt-1">
-      <el-descriptions :column="1" border label-width="130">
-        <el-descriptions-item label="联机服务器IP">
-          <el-input v-model="simRallyCNConfig.livebattle.ServerHost"></el-input>
-        </el-descriptions-item>
-        <el-descriptions-item label="联机服务器端口">
-          <el-input v-model="simRallyCNConfig.livebattle.ServerPort"></el-input>
-        </el-descriptions-item>
-        <el-descriptions-item label="排行榜">
-          <el-switch v-model="simRallyCNConfig.livebattle.LeaderEnable" active-text="已开启" inactive-text="已关闭" inline-prompt />
-        </el-descriptions-item>
-        <el-descriptions-item label="排行榜位置(X轴)">
-          <el-input v-model="simRallyCNConfig.livebattle.LeaderBoardPosX"></el-input>
-        </el-descriptions-item>
-        <el-descriptions-item label="排行榜位置(Y轴)">
-          <el-input v-model="simRallyCNConfig.livebattle.LeaderBoardPosY"></el-input>
-        </el-descriptions-item>
-        <el-descriptions-item label="进度条">
-          <el-switch v-model="simRallyCNConfig.livebattle.ProgressEnable" active-text="已开启" inactive-text="已关闭" inline-prompt />
-        </el-descriptions-item>
-        <el-descriptions-item label="进度条位置(X轴)">
-          <el-input v-model="simRallyCNConfig.livebattle.ProgressBarPosX"></el-input>
-        </el-descriptions-item>
-        <el-descriptions-item label="进度条位置(Y轴)">
-          <el-input v-model="simRallyCNConfig.livebattle.ProgressBarPosY"></el-input>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-scrollbar>
+    <el-descriptions class="settings-table" :column="1" border label-width="150">
+      <el-descriptions-item label="联机服务器IP">
+        <el-input v-model="simRallyCNConfig.livebattle.ServerHost"></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="联机服务器端口">
+        <el-input v-model="simRallyCNConfig.livebattle.ServerPort"></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="排行榜">
+        <el-switch v-model="simRallyCNConfig.livebattle.LeaderEnable" active-text="已开启" inactive-text="已关闭" inline-prompt />
+      </el-descriptions-item>
+      <el-descriptions-item label="排行榜位置(X轴)">
+        <el-input v-model="simRallyCNConfig.livebattle.LeaderBoardPosX"></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="排行榜位置(Y轴)">
+        <el-input v-model="simRallyCNConfig.livebattle.LeaderBoardPosY"></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="进度条">
+        <el-switch v-model="simRallyCNConfig.livebattle.ProgressEnable" active-text="已开启" inactive-text="已关闭" inline-prompt />
+      </el-descriptions-item>
+      <el-descriptions-item label="进度条位置(X轴)">
+        <el-input v-model="simRallyCNConfig.livebattle.ProgressBarPosX"></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="进度条位置(Y轴)">
+        <el-input v-model="simRallyCNConfig.livebattle.ProgressBarPosY"></el-input>
+      </el-descriptions-item>
+    </el-descriptions>
   </div>
 </template>
 

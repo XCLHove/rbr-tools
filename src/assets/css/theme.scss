@@ -1,0 +1,534 @@
+@use 'sass:color';
+
+// ---------------------------------------------------------------------------
+// Design tokens
+// ---------------------------------------------------------------------------
+$palette: (
+  primary: #0d9488,
+  success: #16a34a,
+  warning: #d97706,
+  danger: #dc2626,
+  error: #dc2626,
+  info: #64748b,
+);
+
+html:root {
+  color-scheme: light;
+
+  --el-color-primary-rgb: 13, 148, 136;
+  --el-color-success-rgb: 22, 163, 74;
+  --el-color-warning-rgb: 217, 119, 6;
+  --el-color-danger-rgb: 220, 38, 38;
+  --el-color-error-rgb: 220, 38, 38;
+  --el-color-info-rgb: 100, 116, 139;
+
+  @each $name, $color in $palette {
+    --el-color-#{$name}: #{$color};
+
+    @each $level in (3, 5, 7, 8, 9) {
+      --el-color-#{$name}-light-#{$level}: #{color.mix(#ffffff, $color, $level * 10%)};
+    }
+
+    --el-color-#{$name}-dark-2: #{color.mix(#000000, $color, 20%)};
+  }
+
+  --el-font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --el-font-size-base: 14px;
+  --el-border-radius-base: 9px;
+  --el-border-radius-small: 7px;
+  --el-border-radius-round: 999px;
+
+  --el-text-color-primary: #17243a;
+  --el-text-color-regular: #3f5068;
+  --el-text-color-secondary: #66758a;
+  --el-text-color-placeholder: #94a3b8;
+  --el-text-color-disabled: #b3bdca;
+
+  --el-border-color: #dce4ee;
+  --el-border-color-light: #e7edf4;
+  --el-border-color-lighter: #eef2f7;
+  --el-border-color-extra-light: #f5f7fa;
+  --el-border-color-dark: #c8d3e0;
+  --el-border-color-darker: #a4b1c2;
+
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f1f5f9;
+  --el-bg-color-overlay: #ffffff;
+
+  --el-fill-color: #edf1f6;
+  --el-fill-color-light: #f5f8fb;
+  --el-fill-color-lighter: #f8fafc;
+  --el-fill-color-extra-light: #fbfcfd;
+  --el-fill-color-dark: #e3e9f1;
+  --el-fill-color-darker: #d6dee9;
+  --el-fill-color-blank: #ffffff;
+
+  --el-box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+  --el-box-shadow-light: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --el-box-shadow-lighter: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --el-box-shadow-dark: 0 18px 48px rgba(15, 23, 42, 0.18);
+
+  --el-overlay-color-lighter: rgba(15, 23, 42, 0.36);
+  --el-mask-color: rgba(247, 250, 252, 0.78);
+
+  // App tokens
+  --app-bg: #eef2f7;
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+  --app-border-soft: #edf1f6;
+  --app-text: #17243a;
+  --app-text-secondary: #66758a;
+  --app-sidebar-from: #0b1a2b;
+  --app-sidebar-to: #12273d;
+  --app-accent: #14b8a6;
+  --app-accent-soft: #ccfbf1;
+  --app-radius: 14px;
+  --app-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -12px rgba(15, 23, 42, 0.22);
+  --app-shadow-md: 0 2px 4px rgba(15, 23, 42, 0.04), 0 16px 32px -20px rgba(15, 23, 42, 0.25);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+body .el-button {
+  --el-button-font-weight: 600;
+  border-radius: 9px;
+  letter-spacing: 0.01em;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:not(.is-link):not(.is-text) {
+    height: 34px;
+    padding: 8px 14px;
+  }
+
+  &:not(.is-link):not(.is-text):not(.is-disabled):hover {
+    box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.25);
+  }
+
+  .el-icon {
+    font-size: 15px;
+  }
+}
+
+body .el-button + .el-button {
+  margin-left: 0;
+}
+
+// Element Plus relies on the adjacent margin inside message boxes and dialog footers
+body .el-message-box__btns .el-button + .el-button,
+body .el-dialog__footer .el-button + .el-button {
+  margin-left: 12px;
+}
+
+body .el-button.is-link {
+  height: auto;
+  padding: 2px 0;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Inputs
+// ---------------------------------------------------------------------------
+body .el-input {
+  --el-input-border-radius: 8px;
+  --el-input-border-color: #d9e2ec;
+  --el-input-hover-border-color: #b6c5d4;
+  --el-input-focus-border-color: var(--el-color-primary);
+  --el-input-bg-color: #ffffff;
+}
+
+body .el-input__wrapper {
+  border-radius: 8px;
+  transition: box-shadow 0.16s ease;
+
+  &.is-focus {
+    box-shadow:
+      0 0 0 1px var(--el-color-primary) inset,
+      0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
+}
+
+body .el-textarea__inner {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--el-input-border-color) inset;
+  padding: 7px 11px;
+  font-family: inherit;
+  line-height: 1.6;
+  transition: box-shadow 0.16s ease;
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--el-input-hover-border-color) inset;
+  }
+
+  &:focus {
+    box-shadow:
+      0 0 0 1px var(--el-input-focus-border-color) inset,
+      0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
+}
+
+body .el-select__wrapper {
+  border-radius: 8px;
+  min-height: 32px;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px var(--el-border-color) inset;
+  transition: box-shadow 0.16s ease;
+
+  &.is-hovering:not(.is-focused) {
+    box-shadow: 0 0 0 1px var(--el-border-color-dark) inset;
+  }
+
+  &.is-focused {
+    box-shadow:
+      0 0 0 1px var(--el-color-primary) inset,
+      0 0 0 3px rgba(13, 148, 136, 0.12);
+  }
+}
+
+body .el-popper.is-light {
+  border-color: var(--el-border-color-light);
+  border-radius: 12px;
+  box-shadow: var(--el-box-shadow-light);
+}
+
+body .el-select-dropdown__list {
+  padding: 6px;
+}
+
+body .el-select-dropdown__item {
+  border-radius: 7px;
+  margin: 1px 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tags / switches / checkboxes
+// ---------------------------------------------------------------------------
+body .el-tag {
+  --el-tag-border-radius: 999px;
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.75;
+    vertical-align: 1px;
+  }
+}
+
+body .el-tag.el-tag--large {
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12.5px;
+  line-height: 30px;
+}
+
+body .el-switch {
+  --el-switch-on-color: var(--el-color-primary);
+  --el-switch-off-color: #c7d2de;
+}
+
+body .el-switch__label {
+  font-weight: 500;
+}
+
+body .el-radio {
+  --el-radio-font-weight: 500;
+  margin-right: 20px;
+}
+
+body .el-checkbox {
+  --el-checkbox-font-weight: 500;
+  margin-right: 12px;
+}
+
+// ---------------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------------
+body .el-tabs__header {
+  margin-bottom: 14px;
+}
+
+body .el-tabs__nav-wrap {
+  margin-bottom: 0;
+
+  &::after {
+    display: none;
+  }
+}
+
+body .el-tabs__active-bar {
+  display: none;
+}
+
+body .el-tabs__nav {
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #e2e9f1;
+  border-radius: 12px;
+  background: #eef2f7;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body .el-tabs__item {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: #5d6e84;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    color: #0f766e;
+    background-color: rgba(255, 255, 255, 0.72);
+  }
+
+  &.is-active {
+    color: #ffffff;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0f857b 0%, #0f766e 100%);
+    box-shadow:
+      0 4px 12px -5px rgba(13, 148, 136, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Element Plus removes side padding from the first/last tab for underline-style tabs.
+// Our pill tabs keep a background on every item, so restore symmetric padding and keep text centered.
+body .el-tabs--top > .el-tabs__header .el-tabs__item:nth-child(2),
+body .el-tabs--bottom > .el-tabs__header .el-tabs__item:nth-child(2) {
+  padding-left: 14px;
+}
+
+body .el-tabs--top > .el-tabs__header .el-tabs__item:last-child,
+body .el-tabs--bottom > .el-tabs__header .el-tabs__item:last-child {
+  padding-right: 14px;
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+body .el-table {
+  --el-table-border-color: #e6edf5;
+  --el-table-border: 1px solid #e6edf5;
+  --el-table-text-color: #3f5068;
+  --el-table-header-text-color: #5b6b80;
+  --el-table-header-bg-color: #f7f9fc;
+  --el-table-row-hover-bg-color: #f2fbfa;
+  --el-table-bg-color: #ffffff;
+  --el-table-tr-bg-color: #ffffff;
+  --el-table-expanded-cell-bg-color: #fbfdfe;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+// Element Plus draws the outer table border with square pseudo-elements.
+// With rounded corners those lines are clipped at the corners, so use a real
+// border on the table root and hide the square pseudo-element borders.
+body .el-table--border {
+  border: 1px solid #d9e3ee;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+body .el-table--border::before,
+body .el-table--border::after,
+body .el-table--border .el-table__inner-wrapper::before,
+body .el-table--border .el-table__inner-wrapper::after {
+  display: none;
+}
+
+body .el-table th.el-table__cell {
+  height: 42px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+body .el-table .cell {
+  line-height: 1.55;
+}
+
+body .el-table__expanded-cell {
+  padding: 10px 14px 10px 18px !important;
+}
+
+body .el-table__expanded-cell .cell {
+  padding: 0 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+body .el-table__expanded-cell .el-button.is-link {
+  height: auto;
+  max-width: 100%;
+  padding: 2px 0;
+  line-height: 1.6;
+  text-align: left;
+  white-space: normal;
+  word-break: break-all;
+}
+
+body .el-table__expanded-cell .el-button.is-link > span {
+  display: inline;
+  white-space: normal;
+  word-break: break-all;
+}
+
+body .el-table__empty-block {
+  background: #ffffff;
+}
+
+// ---------------------------------------------------------------------------
+// Descriptions (settings tables)
+// ---------------------------------------------------------------------------
+body .el-descriptions {
+  --el-descriptions-table-border: 1px solid #e8eef5;
+  --el-descriptions-item-bordered-label-background: #f8fafc;
+  border-radius: var(--app-radius);
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: var(--app-shadow-sm);
+}
+
+body .el-descriptions__body {
+  border-radius: inherit;
+}
+
+body .el-descriptions__body .el-descriptions__table .el-descriptions__cell {
+  line-height: 22px;
+}
+
+body .el-descriptions__body .el-descriptions__table.is-bordered .el-descriptions__cell {
+  border-color: #e8eef5;
+  padding: 10px 16px;
+  vertical-align: middle;
+}
+
+body .el-descriptions__body .el-descriptions__table.is-bordered .el-descriptions__cell.is-bordered-label {
+  color: #526176;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background-color: #f8fafc;
+}
+
+body .el-descriptions .el-input {
+  width: min(100%, 280px);
+}
+
+body .el-descriptions .el-select {
+  width: min(100%, 420px);
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs / message boxes / messages / loading
+// ---------------------------------------------------------------------------
+body .el-dialog {
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--el-box-shadow);
+  background: #ffffff;
+}
+
+body .el-dialog__header {
+  padding: 0 0 12px;
+  margin-right: 0;
+}
+
+body .el-dialog__title {
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+body .el-dialog__body {
+  padding: 0;
+}
+
+body .el-dialog__headerbtn {
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+body .el-message-box {
+  width: min(420px, calc(100vw - 32px));
+  border: none;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--el-box-shadow);
+}
+
+body .el-message-box__title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+body .el-message-box__btns {
+  padding-top: 14px;
+}
+
+body .el-message {
+  border-radius: 10px;
+  box-shadow: var(--el-box-shadow-light);
+  border-color: var(--el-border-color-lighter);
+}
+
+body .el-loading-mask {
+  border-radius: 12px;
+  background-color: rgba(247, 250, 252, 0.78);
+  backdrop-filter: blur(1.5px);
+}
+
+body .el-loading-spinner .circular {
+  width: 32px;
+  height: 32px;
+}
+
+body .el-loading-spinner .path {
+  stroke: var(--el-color-primary);
+}
+
+body .el-loading-spinner .el-loading-text {
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+// ---------------------------------------------------------------------------
+// Scrollbar
+// ---------------------------------------------------------------------------
+body .el-scrollbar__thumb {
+  border-radius: 999px;
+  background-color: rgba(100, 116, 139, 0.32);
+
+  &:hover {
+    background-color: rgba(13, 148, 136, 0.55);
+  }
+}

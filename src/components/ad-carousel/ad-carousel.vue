@@ -25,7 +25,7 @@ const ads = ref<AdInfo[]>([
         <img :src="ad.imageUrl" :alt="ad.id" />
       </div>
       <div v-else class="ad-carousel-item">
-        <el-text>广告位招租</el-text>
+        <span class="ad-carousel-item__placeholder">广告位招租</span>
       </div>
     </el-carousel-item>
   </el-carousel>
@@ -41,7 +41,14 @@ const ads = ref<AdInfo[]>([
 
   img {
     height: 100%;
+    max-width: 100%;
     object-fit: contain;
   }
+}
+
+.ad-carousel-item__placeholder {
+  color: rgba(226, 232, 240, 0.55);
+  font-size: 12px;
+  letter-spacing: 0.08em;
 }
 </style>

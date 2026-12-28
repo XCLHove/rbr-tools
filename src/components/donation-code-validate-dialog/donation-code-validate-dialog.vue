@@ -58,18 +58,48 @@ onMounted(() => {
     :before-close="beforeClose"
     draggable
     style="width: 500px"
-    center
+    align-center
   >
-    <div class="flex flex-col">
-      <div class="flex">
+    <div class="donation">
+      <div class="donation__input">
         <el-input type="textarea" v-model="donationCode" :rows="1" placeholder="请输入捐赠码"></el-input>
         <el-button type="primary" @click="validate">校验</el-button>
       </div>
-      <el-scrollbar>
+      <el-scrollbar class="donation__readme">
         <page-readme :url="ReadmeUrl" />
       </el-scrollbar>
     </div>
   </el-dialog>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.donation {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.donation__input {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  .el-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .el-button {
+    flex: none;
+  }
+}
+
+.donation__readme {
+  :deep(.page-readme) {
+    padding: 12px 16px;
+    border-color: var(--app-border-soft);
+    background: #f8fafc;
+    box-shadow: none;
+  }
+}
+</style>

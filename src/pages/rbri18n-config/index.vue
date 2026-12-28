@@ -11,6 +11,7 @@ import { parse, stringify } from 'ini'
 import { loadingStart } from '@/utils/LoadingUtils.ts'
 import { Option } from '@/types/element-plus-data.ts'
 import { simpleClone } from '@/utils/simpleClone.ts'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 type InstallStatus = '已安装' | '未安装' | '未知'
 type TabName = 'rust' | 'rbr'
@@ -397,25 +398,28 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col">
+  <div class="page-stack w-full h-full">
+    <page-header title="RBR 汉化配置" description="调整 RBRi18n-rust 与 RBRi18n 的语言、字体与界面配色。" />
     <el-tabs v-model="activeTab" class="rbri18n-config-tabs">
       <el-tab-pane label="RBRi18n-rust" name="rust">
-        <div class="h-full flex flex-col">
-          <div class="flex mt-1">
+        <div class="config-pane h-full flex flex-col">
+          <div class="toolbar">
             <rbr-install-path-text />
             <el-tag
               :type="!rbrInstallPathValid.valid ? 'danger' : rustInstallStatus === '已安装' ? 'success' : 'warning'"
-              class="text-nowrap mx-1"
+              class="text-nowrap"
               size="large"
             >
               {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : rustInstallStatus }}
             </el-tag>
-            <el-button type="primary" :icon="Refresh" @click="refreshRustConfig({ showMessage: true })">刷新配置</el-button>
-            <el-button type="success" :icon="CircleCheck" @click="saveRustConfig">保存配置</el-button>
-            <el-button type="warning" :icon="RefreshLeft" @click="resetRbri18nRustConfig">默认配置</el-button>
+            <div class="toolbar__actions">
+              <el-button type="primary" :icon="Refresh" @click="refreshRustConfig({ showMessage: true })">刷新配置</el-button>
+              <el-button type="success" :icon="CircleCheck" @click="saveRustConfig">保存配置</el-button>
+              <el-button type="warning" :icon="RefreshLeft" @click="resetRbri18nRustConfig">默认配置</el-button>
+            </div>
           </div>
-          <el-scrollbar class="mt-1 flex-1 min-h-0">
-            <el-descriptions :column="1" border label-width="150">
+          <el-scrollbar class="flex-1 min-h-0 settings-scroll">
+            <el-descriptions class="settings-table" :column="1" border label-width="150">
               <el-descriptions-item label="语言">
                 <el-select v-model="rustConfig['RBRi18n-rust'].Language" :options="rustLanguageOptions" filterable></el-select>
               </el-descriptions-item>
@@ -470,22 +474,24 @@ onMounted(async () => {
         </div>
       </el-tab-pane>
       <el-tab-pane label="RBRi18n" name="rbr">
-        <div class="h-full flex flex-col">
-          <div class="flex mt-1">
+        <div class="config-pane h-full flex flex-col">
+          <div class="toolbar">
             <rbr-install-path-text />
             <el-tag
               :type="!rbrInstallPathValid.valid ? 'danger' : i18nInstallStatus === '已安装' ? 'success' : 'warning'"
-              class="text-nowrap mx-1"
+              class="text-nowrap"
               size="large"
             >
               {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : i18nInstallStatus }}
             </el-tag>
-            <el-button type="primary" :icon="Refresh" @click="refreshRbrConfig({ showMessage: true })">刷新配置</el-button>
-            <el-button type="success" :icon="CircleCheck" @click="saveRbrConfig">保存配置</el-button>
-            <el-button type="warning" :icon="RefreshLeft" @click="resetRbri18nConfig">默认配置</el-button>
+            <div class="toolbar__actions">
+              <el-button type="primary" :icon="Refresh" @click="refreshRbrConfig({ showMessage: true })">刷新配置</el-button>
+              <el-button type="success" :icon="CircleCheck" @click="saveRbrConfig">保存配置</el-button>
+              <el-button type="warning" :icon="RefreshLeft" @click="resetRbri18nConfig">默认配置</el-button>
+            </div>
           </div>
-          <el-scrollbar class="mt-1 flex-1 min-h-0">
-            <el-descriptions :column="1" border label-width="150">
+          <el-scrollbar class="flex-1 min-h-0 settings-scroll">
+            <el-descriptions class="settings-table" :column="1" border label-width="150">
               <el-descriptions-item label="语言">
                 <el-select v-model="rbrConfig.RBRi18n.Language" :options="languageOptions" filterable></el-select>
               </el-descriptions-item>
@@ -542,7 +548,8 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 .rbri18n-config-tabs {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 
@@ -554,5 +561,14 @@ onMounted(async () => {
   :deep(.el-tab-pane) {
     height: 100%;
   }
+}
+
+.config-pane {
+  gap: 12px;
+  min-height: 0;
+}
+
+.settings-scroll {
+  padding-right: 6px;
 }
 </style>

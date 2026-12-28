@@ -11,6 +11,7 @@ import { simpleClone } from '@/utils/simpleClone.ts'
 import { CircleCheck, Refresh, RefreshLeft } from '@element-plus/icons-vue'
 import PageReadme from '@/components/page-readme/page-readme.vue'
 import ReadmeUrl from './README.md?url'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
@@ -92,27 +93,24 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex flex-col">
-    <div class="flex mt-1">
+  <div class="page-stack rsf-config-page">
+    <page-header title="RSF 配置" description="调整 RSF 插件的显示选项。" />
+    <div class="toolbar">
       <rbr-install-path-text />
-      <el-tag
-        :type="!rbrInstallPathValid.valid ? 'danger' : rsfInstallStatus === '已安装' ? 'success' : 'warning'"
-        class="text-nowrap mx-1"
-        size="large"
-      >
+      <el-tag :type="!rbrInstallPathValid.valid ? 'danger' : rsfInstallStatus === '已安装' ? 'success' : 'warning'" class="text-nowrap" size="large">
         {{ !rbrInstallPathValid.valid ? rbrInstallPathValid.message : rsfInstallStatus }}
       </el-tag>
-      <el-button type="primary" :icon="Refresh" @click="refreshRsfConfig({ showMessage: true })">刷新配置</el-button>
-      <el-button type="success" :icon="CircleCheck" @click="saveRsfConfig">保存配置</el-button>
-      <el-button type="warning" :icon="RefreshLeft" @click="resetRsfConfig">默认配置</el-button>
+      <div class="toolbar__actions">
+        <el-button type="primary" :icon="Refresh" @click="refreshRsfConfig({ showMessage: true })">刷新配置</el-button>
+        <el-button type="success" :icon="CircleCheck" @click="saveRsfConfig">保存配置</el-button>
+        <el-button type="warning" :icon="RefreshLeft" @click="resetRsfConfig">默认配置</el-button>
+      </div>
     </div>
-    <el-scrollbar class="mt-1">
-      <el-descriptions :column="1" border label-width="130">
-        <el-descriptions-item label="显示高级选项">
-          <el-switch active-text="已开启" inactive-text="已关闭" inline-prompt v-model="rsfConfig.drive.show_advanced_options"></el-switch>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-scrollbar>
+    <el-descriptions class="settings-table" :column="1" border label-width="150">
+      <el-descriptions-item label="显示高级选项">
+        <el-switch active-text="已开启" inactive-text="已关闭" inline-prompt v-model="rsfConfig.drive.show_advanced_options"></el-switch>
+      </el-descriptions-item>
+    </el-descriptions>
     <page-readme :url="ReadmeUrl" />
   </div>
 </template>

@@ -22,6 +22,7 @@ import ReadmeUrl from './README.md?url'
 import { decodeMulti } from '@/utils/base64Utils.ts'
 import DonationCodeValidateDialog from '@/components/donation-code-validate-dialog/donation-code-validate-dialog.vue'
 import { getConfigApi } from '@/apis/apis.ts'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 type ReleaseSource = 'github' | 'gitee'
 type TabName = 'rust' | 'rbr'
@@ -367,36 +368,36 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="home-page w-full h-full flex flex-col">
-    <el-text class="text-center" style="font-size: 32px">RBR 汉化一键安装</el-text>
+  <div class="home-page page-stack w-full h-full">
+    <page-header title="RBR 汉化一键安装" description="选择 RBRi18n-rust 或 RBRi18n 的插件版本，一键完成安装。" />
     <el-tabs v-model="activeTab" class="rbri18n-installer-tabs">
       <el-tab-pane label="RBRi18n-rust" name="rust">
-        <div class="h-full flex flex-col">
-          <rbr-install-path-text />
-          <div class="flex flex-row items-center mt-1">
-            <div>
+        <div class="installer-pane h-full flex flex-col">
+          <div class="toolbar">
+            <rbr-install-path-text />
+            <div class="release-bar">
               <el-tag
                 :type="!rbrInstallPathValid.valid ? 'danger' : rustInstallStatus === '已安装' ? 'success' : 'warning'"
                 class="text-nowrap"
                 size="large"
               >
-                <span style="width: 100px">{{
+                <span class="status-tag__text">{{
                   !rbrInstallPathValid.valid ? rbrInstallPathValid.message : rustInstallStatus + (rustDllVersion ? `(${rustDllVersion})` : '')
                 }}</span>
               </el-tag>
-            </div>
-            <el-select v-model="rustCurrentRelease" placeholder="请选择版本" value-key="id">
-              <el-option v-for="item in rustReleaseList" :key="item.id" :label="item.name" :value="item">
-                {{ item.name }}{{ item.id === rustLatestRelease?.id ? '(最新)' : '' }}({{ dateFormat(item.updated_at) }})
-              </el-option>
+              <el-select v-model="rustCurrentRelease" placeholder="请选择版本" value-key="id">
+                <el-option v-for="item in rustReleaseList" :key="item.id" :label="item.name" :value="item">
+                  {{ item.name }}{{ item.id === rustLatestRelease?.id ? '(最新)' : '' }}({{ dateFormat(item.updated_at) }})
+                </el-option>
 
-              <template #prefix>版本</template>
-            </el-select>
-            <el-button :icon="Refresh" type="primary" @click="getRustRelease">重新获取插件信息</el-button>
+                <template #prefix>版本</template>
+              </el-select>
+              <el-button :icon="Refresh" type="primary" @click="getRustRelease">重新获取插件信息</el-button>
+            </div>
           </div>
           <el-tabs v-model="rustSource" class="rust-source-tabs">
             <el-tab-pane label="GitHub 源" name="github">
-              <div class="flex flex-row items-center">
+              <div class="mirror-bar">
                 <el-checkbox
                   v-model="mirror.enable"
                   label="使用镜像地址(推荐开启)"
@@ -410,7 +411,7 @@ onMounted(async () => {
                   :fetch-suggestions="mirrorUrlFetchSuggestions"
                 ></el-autocomplete>
               </div>
-              <el-table :data="currentRustAssets" border class="mt-1" default-expand-all show-overflow-tooltip>
+              <el-table :data="currentRustAssets" border class="release-table" default-expand-all show-overflow-tooltip>
                 <el-table-column type="expand">
                   <template #default="{ row }">
                     <el-button link type="primary" @click="copyUrl(getRustDownloadUrl(row))">{{ getRustDownloadUrl(row) }}</el-button>
@@ -432,7 +433,7 @@ onMounted(async () => {
               </el-table>
             </el-tab-pane>
             <el-tab-pane label="Gitee 源" name="gitee">
-              <el-table :data="currentRustAssets" border default-expand-all show-overflow-tooltip>
+              <el-table :data="currentRustAssets" border class="release-table" default-expand-all show-overflow-tooltip>
                 <el-table-column type="expand">
                   <template #default="{ row }">
                     <el-button link type="primary" @click="copyUrl(getRustDownloadUrl(row))">{{ getRustDownloadUrl(row) }}</el-button>
@@ -457,30 +458,30 @@ onMounted(async () => {
         </div>
       </el-tab-pane>
       <el-tab-pane label="RBRi18n" name="rbr">
-        <div class="h-full flex flex-col">
-          <rbr-install-path-text />
-          <div class="flex flex-row items-center mt-1">
-            <div>
+        <div class="installer-pane h-full flex flex-col">
+          <div class="toolbar">
+            <rbr-install-path-text />
+            <div class="release-bar">
               <el-tag
                 :type="!rbrInstallPathValid.valid ? 'danger' : i18nInstallStatus === '已安装' ? 'success' : 'warning'"
                 class="text-nowrap"
                 size="large"
               >
-                <span style="width: 100px">{{
+                <span class="status-tag__text">{{
                   !rbrInstallPathValid.valid ? rbrInstallPathValid.message : i18nInstallStatus + (dllVersion ? `(${dllVersion})` : '')
                 }}</span>
               </el-tag>
-            </div>
-            <el-select v-model="rbrCurrentRelease" placeholder="请选择版本" value-key="id">
-              <el-option v-for="item in rbrReleaseList" :key="item.id" :label="item.name" :value="item">
-                {{ item.name }}{{ item.id === rbrLatestRelease?.id ? '(最新)' : '' }}({{ dateFormat(item.updated_at) }})
-              </el-option>
+              <el-select v-model="rbrCurrentRelease" placeholder="请选择版本" value-key="id">
+                <el-option v-for="item in rbrReleaseList" :key="item.id" :label="item.name" :value="item">
+                  {{ item.name }}{{ item.id === rbrLatestRelease?.id ? '(最新)' : '' }}({{ dateFormat(item.updated_at) }})
+                </el-option>
 
-              <template #prefix>版本</template>
-            </el-select>
-            <el-button :icon="Refresh" type="primary" @click="getRbrRelease">重新获取插件信息</el-button>
+                <template #prefix>版本</template>
+              </el-select>
+              <el-button :icon="Refresh" type="primary" @click="getRbrRelease">重新获取插件信息</el-button>
+            </div>
           </div>
-          <div class="flex mt-1">
+          <div class="mirror-bar">
             <el-checkbox
               v-model="mirror.enable"
               label="使用镜像地址(推荐开启)"
@@ -494,7 +495,7 @@ onMounted(async () => {
               :fetch-suggestions="mirrorUrlFetchSuggestions"
             ></el-autocomplete>
           </div>
-          <el-table :data="currentRbrAssets" border class="mt-1" default-expand-all show-overflow-tooltip>
+          <el-table :data="currentRbrAssets" border class="release-table release-table--pane" default-expand-all show-overflow-tooltip>
             <el-table-column type="expand">
               <template #default="{ row }">
                 <el-button link type="primary" @click="copyUrl(replaceWithMirrorUrl(row.browser_download_url))">{{
@@ -526,6 +527,20 @@ onMounted(async () => {
 </template>
 
 <style lang="scss" scoped>
+.status-tag__text {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.installer-pane {
+  gap: 12px;
+  min-height: 0;
+}
+
+.installer-pane > .release-table {
+  margin-top: 0;
+}
+
 .rbri18n-installer-tabs {
   flex: 1;
   min-height: 0;
@@ -535,6 +550,7 @@ onMounted(async () => {
   :deep(.el-tabs__content) {
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
   }
 
   :deep(.el-tab-pane) {
@@ -549,6 +565,10 @@ onMounted(async () => {
 
     :deep(.el-tabs__header) {
       margin-bottom: 8px;
+    }
+
+    :deep(.el-tabs__content) {
+      overflow-y: auto;
     }
   }
 }

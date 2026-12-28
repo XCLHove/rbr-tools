@@ -11,6 +11,7 @@ import { storeToRefs } from 'pinia'
 import { Asset, GiteeReleaseInfo } from '@/pages/sim-rally-cn-installer/type.ts'
 import { checkSimRallyCNInstallStatusApi, getSimRallyCNVersionApi, installSimRallyCNApi } from '@/invoke-apis/sim-rally-cn-installer.ts'
 import RbrInstallPathText from '@/components/rbr-install-path-text/rbr-install-path-text.vue'
+import PageHeader from '@/components/page-header/page-header.vue'
 
 const rbrToolsStore = useRbrToolsStore()
 const { rbrInstallPath, rbrInstallPathValid } = storeToRefs(rbrToolsStore)
@@ -143,31 +144,31 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="home-page w-full h-full flex flex-col">
-    <el-text class="text-center" style="font-size: 32px">SimRallyCN 一键安装</el-text>
-    <rbr-install-path-text />
-    <div class="flex flex-row items-center mt-1">
-      <div>
+  <div class="home-page page-stack w-full h-full">
+    <page-header title="SimRallyCN 一键安装" description="选择版本并安装 SimRallyCN 联机插件。" />
+    <div class="toolbar">
+      <rbr-install-path-text />
+      <div class="release-bar">
         <el-tag
           :type="!rbrInstallPathValid.valid ? 'danger' : simRallyCNInstallStatus === '已安装' ? 'success' : 'warning'"
           class="text-nowrap"
           size="large"
         >
-          <span style="width: 100px">{{
+          <span class="status-tag__text">{{
             !rbrInstallPathValid.valid ? rbrInstallPathValid.message : simRallyCNInstallStatus + (dllVersion ? `(${dllVersion})` : '')
           }}</span>
         </el-tag>
-      </div>
-      <el-select v-model="currentReleaseInfo" placeholder="请选择版本" value-key="id">
-        <el-option v-for="item in giteeReleaseInfoList" :key="item.id" :label="item.name" :value="item">
-          {{ item.name }}{{ item.id === latestReleaseInfo?.id ? '(最新)' : '' }}
-        </el-option>
+        <el-select v-model="currentReleaseInfo" placeholder="请选择版本" value-key="id">
+          <el-option v-for="item in giteeReleaseInfoList" :key="item.id" :label="item.name" :value="item">
+            {{ item.name }}{{ item.id === latestReleaseInfo?.id ? '(最新)' : '' }}
+          </el-option>
 
-        <template #prefix>版本</template>
-      </el-select>
-      <el-button :icon="Refresh" type="primary" @click="getRelease">重新获取插件信息</el-button>
+          <template #prefix>版本</template>
+        </el-select>
+        <el-button :icon="Refresh" type="primary" @click="getRelease">重新获取插件信息</el-button>
+      </div>
     </div>
-    <el-table :data="currentReleaseAsserts" border class="mt-1" default-expand-all show-overflow-tooltip>
+    <el-table :data="currentReleaseAsserts" border class="plugin-table" default-expand-all show-overflow-tooltip>
       <el-table-column type="expand">
         <template #default="{ row }">
           <el-button link type="primary" @click="copyDownloadUrl(row)">{{ row.browser_download_url }}</el-button>
@@ -191,6 +192,8 @@ onMounted(async () => {
 </template>
 
 <style lang="scss" scoped>
-.home-page {
+.status-tag__text {
+  display: inline-flex;
+  white-space: nowrap;
 }
 </style>

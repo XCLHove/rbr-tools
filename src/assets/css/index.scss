@@ -1,34 +1,108 @@
-@use "./element-plus.scss";
-@import "./tailwind.css";
+@use './theme.scss';
+@use './element-plus.scss';
+@import './tailwind.css';
 
-body, #app {
+html,
+body,
+#app {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  color: var(--app-text);
+  background-color: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#app {
   width: 100vw;
   height: 100vh;
-  font-family: 'Microsoft YaHei', 'YaHei', sans-serif;
+  overflow: hidden;
 }
 
-.child-mt-5 {
-  & > *:not(:first-child) {
-    margin-top: 5px;
-  }
+::selection {
+  background: rgba(20, 184, 166, 0.22);
 }
 
-.child-mt-10 {
-  & > *:not(:first-child) {
-    margin-top: 10px;
-  }
+// ---------------------------------------------------------------------------
+// Shared layout helpers
+// ---------------------------------------------------------------------------
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
 }
 
-.child-ml-5 {
-  & > *:not(:first-child) {
-    margin-left: 5px !important;
-  }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow-sm);
 }
 
-.child-ml-10 {
-  & > *:not(:first-child) {
-    margin-left: 10px;
-  }
+.toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.release-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.release-bar .el-select {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mirror-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.mirror-bar .el-autocomplete {
+  width: min(100%, 300px);
+}
+
+.mirror-bar .el-checkbox {
+  height: 32px;
+  margin-right: 0;
+}
+
+.release-table {
+  margin-top: 10px;
+}
+
+.page-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 12px;
+}
+
+.page-footer-actions .el-button {
+  min-width: 108px;
 }
